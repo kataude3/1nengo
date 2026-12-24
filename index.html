@@ -69,7 +69,7 @@
       margin-bottom: 4px;
       font-weight: 600;
     }
-    input[type="text"], textarea, select {
+    input[type="text"], input[type="date"], textarea, select {
       width: 100%;
       padding: 10px;
       border: 1px solid #cbd5e1;
@@ -151,6 +151,10 @@
         </select>
       </div>
       <div class="form-group">
+        <label>お届け日（自由入力）</label>
+        <input type="date" id="targetDate">
+      </div>
+      <div class="form-group">
         <label>メッセージ・メモ</label>
         <textarea id="memoText" rows="3" placeholder="服捨てたから買ってね、サービス解約してね など"></textarea>
       </div>
@@ -168,6 +172,15 @@
   <script>
     let items = JSON.parse(localStorage.getItem('timeCapsuleItems') || '[]');
 
+    function setToday() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      document.getElementById('targetDate').value = `${yyyy}-${mm}-${dd}`;
+    }
+    setToday();
+
     function render() {
       const container = document.getElementById('timeline');
       container.innerHTML = '';
@@ -181,7 +194,7 @@
         card.innerHTML = `
           ${item.img ? `<img src="${item.img}" class="item-img">` : ''}
           <div class="item-body">
-            <span class="item-tag">宛先: ${item.targetUser} (${item.targetPeriod})</span>
+            <span class="item-tag">宛先: ${item.targetUser} (${item.targetPeriod}${item.targetDate ? ' / ' + item.targetDate : ''})</span>
             <div class="item-text">${item.text}</div>
             <div class="item-date">投稿日: ${item.date}</div>
           </div>
@@ -193,6 +206,7 @@
     function saveItem() {
       const targetUser = document.getElementById('targetUser').value;
       const targetPeriod = document.getElementById('targetPeriod').value;
+      const targetDate = document.getElementById('targetDate').value;
       const text = document.getElementById('memoText').value;
       const fileInput = document.getElementById('imageInput');
 
@@ -204,6 +218,7 @@
       const newItem = {
         targetUser,
         targetPeriod,
+        targetDate,
         text,
         date: new Date().toLocaleDateString('ja-JP'),
         img: null
@@ -230,6 +245,7 @@
     function resetForm() {
       document.getElementById('memoText').value = '';
       document.getElementById('imageInput').value = '';
+      setToday();
     }
 
     render();
